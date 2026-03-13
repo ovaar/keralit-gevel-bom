@@ -25,8 +25,12 @@ export const CalculationOverview: React.FC<CalculationOverviewProps> = ({ detail
               <dd className="font-medium text-gray-900">{details.totalBottom.toFixed(2)} m</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-gray-500">Total Top Edge:</dt>
-              <dd className="font-medium text-gray-900">{details.totalTop.toFixed(2)} m</dd>
+              <dt className="text-gray-500">Total Top Edge (Flat):</dt>
+              <dd className="font-medium text-gray-900">{details.totalTopFlat.toFixed(2)} m</dd>
+            </div>
+            <div className="flex justify-between">
+              <dt className="text-gray-500">Total Top Edge (Slanted):</dt>
+              <dd className="font-medium text-gray-900">{details.totalTopSlanted.toFixed(2)} m</dd>
             </div>
             <div className="flex justify-between">
               <dt className="text-gray-500">Total End Profile Edge:</dt>
@@ -37,8 +41,8 @@ export const CalculationOverview: React.FC<CalculationOverviewProps> = ({ detail
               <dd className="font-medium text-gray-900">{details.totalWoodMeters.toFixed(2)} m</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-gray-500">Total Foil Area (Gross):</dt>
-              <dd className="font-medium text-gray-900">{details.totalFoilArea.toFixed(2)} m²</dd>
+              <dt className="text-gray-500">Total Foil Length (1.5m wide):</dt>
+              <dd className="font-medium text-gray-900">{details.totalFoilMeters.toFixed(2)} m</dd>
             </div>
             <div className="flex justify-between">
               <dt className="text-gray-500">Number of Corners:</dt>
@@ -75,6 +79,10 @@ export const CalculationOverview: React.FC<CalculationOverviewProps> = ({ detail
               <dd className="font-medium text-gray-900">{details.pieces2808Needed} pieces</dd>
             </div>
             <div className="flex justify-between">
+              <dt className="text-gray-500">Ventilatie trim/kraalprofiel 2849 (6m):</dt>
+              <dd className="font-medium text-gray-900">{details.pieces2849Needed} pieces</dd>
+            </div>
+            <div className="flex justify-between">
               <dt className="text-gray-500">Screws:</dt>
               <dd className="font-medium text-gray-900">{details.screwsNeeded} pieces</dd>
             </div>
@@ -83,8 +91,8 @@ export const CalculationOverview: React.FC<CalculationOverviewProps> = ({ detail
               <dd className="font-medium text-gray-900">{details.woodPiecesNeeded} pieces</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-gray-500">Vapor Foil (m²):</dt>
-              <dd className="font-medium text-gray-900">{details.foilMetersNeeded} m²</dd>
+              <dt className="text-gray-500">Vapor Foil Rolls (50m):</dt>
+              <dd className="font-medium text-gray-900">{details.foilRollsNeeded} rolls</dd>
             </div>
           </dl>
         </div>

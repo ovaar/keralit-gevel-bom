@@ -38,7 +38,7 @@ export const BOMTable: React.FC<BOMTableProps> = ({ items }) => {
               <th className="px-6 py-3 font-medium">Order Nr.</th>
               <th className="px-6 py-3 font-medium">Description</th>
               <th className="px-6 py-3 font-medium text-right">Quantity</th>
-              <th className="px-6 py-3 font-medium text-right">Price</th>
+              <th className="px-6 py-3 font-medium text-right">Price (excl. BTW)</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-200">
@@ -75,9 +75,17 @@ export const BOMTable: React.FC<BOMTableProps> = ({ items }) => {
             })}
           </tbody>
           <tfoot>
-            <tr className="bg-gray-50 font-semibold text-gray-900 border-t-2 border-gray-200">
-              <td colSpan={3} className="px-6 py-4 text-right">Total Estimated Cost:</td>
-              <td className="px-6 py-4 text-right">€ {total.toFixed(2)}</td>
+            <tr className="bg-gray-50 font-medium text-gray-700 border-t-2 border-gray-200">
+              <td colSpan={3} className="px-6 py-3 text-right">Subtotal (excl. BTW):</td>
+              <td className="px-6 py-3 text-right">€ {total.toFixed(2)}</td>
+            </tr>
+            <tr className="bg-gray-50 font-medium text-gray-700">
+              <td colSpan={3} className="px-6 py-3 text-right">BTW (21%):</td>
+              <td className="px-6 py-3 text-right">€ {(total * 0.21).toFixed(2)}</td>
+            </tr>
+            <tr className="bg-gray-100 font-bold text-gray-900 border-t border-gray-200">
+              <td colSpan={3} className="px-6 py-4 text-right">Total Estimated Cost (incl. BTW):</td>
+              <td className="px-6 py-4 text-right">€ {(total * 1.21).toFixed(2)}</td>
             </tr>
           </tfoot>
         </table>

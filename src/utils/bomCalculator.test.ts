@@ -30,8 +30,9 @@ describe('calculateBOM', () => {
     // Total Bottom: 3*2 + 2*2 = 10 m
     expect(result.details.totalBottom).toBeCloseTo(10);
     
-    // Total Top: 3*2 + 2*2 = 10 m
-    expect(result.details.totalTop).toBeCloseTo(10);
+    // Total Top Flat: 3*2 + 2*2 = 10 m
+    expect(result.details.totalTopFlat).toBeCloseTo(10);
+    expect(result.details.totalTopSlanted).toBeCloseTo(0);
     
     // Total End Profile: 0 (no openings, all corners selected)
     expect(result.details.totalEndProfile).toBeCloseTo(0);
@@ -46,13 +47,16 @@ describe('calculateBOM', () => {
     expect(result.details.pieces2882Needed).toBe(3);
     
     // Pieces 2807 Needed: ceil((10 + 0)/4) = 3 pieces
-    expect(result.details.pieces2807Needed).toBe(3);
+    expect(result.details.pieces2807Needed).toBe(0);
     
     // Pieces 2806 Needed: ceil(0/4) = 0 pieces
     expect(result.details.pieces2806Needed).toBe(0);
     
     // Pieces 2808 Needed: ceil(10/4) = 3 pieces
     expect(result.details.pieces2808Needed).toBe(3);
+    
+    // Pieces 2849 Needed: ceil(10/6) = 2 pieces
+    expect(result.details.pieces2849Needed).toBe(2);
     
     // Screws Needed: ~1 per 30cm of plank length
     // Total plank length = 30*3 + 30*2 = 150m
@@ -61,18 +65,20 @@ describe('calculateBOM', () => {
     
     // Wood & Foil
     // Wood:
-    // Front/Back: numVertical = ceil(3/0.3)+1 = 11. avgHeight = 2.5. 11*2.5 = 27.5. Top/Bottom = 3*2 = 6. Total = 33.5 * 2 = 67
-    // Left/Right: numVertical = ceil(2/0.3)+1 = 8. avgHeight = 2.5. 8*2.5 = 20. Top/Bottom = 2*2 = 4. Total = 24 * 2 = 48
-    // Total wood meters = 67 + 48 = 115
-    // Wood pieces = ceil(115 * 1.1 / 5.4) = ceil(126.5 / 5.4) = 24
-    expect(result.details.totalWoodMeters).toBeCloseTo(115);
-    expect(result.details.woodPiecesNeeded).toBe(24);
+    // Front/Back: numVertical = ceil(3/0.3)+1 = 11. Extra corners = 2. Total = 13. avgHeight = 2.5. 13*2.5 = 32.5. Top/Bottom = 3*2 = 6. Total = 38.5 * 2 = 77
+    // Left/Right: numVertical = ceil(2/0.3)+1 = 8. Extra corners = 2. Total = 10. avgHeight = 2.5. 10*2.5 = 25. Top/Bottom = 2*2 = 4. Total = 29 * 2 = 58
+    // Total wood meters = 77 + 58 = 135
+    // Wood pieces = ceil(135 / 5.4) = 25
+    expect(result.details.totalWoodMeters).toBeCloseTo(135);
+    expect(result.details.woodPiecesNeeded).toBe(25);
     
     // Foil:
-    // Total Area = 25
-    // Foil meters = ceil(25 * 1.1) = 28
-    expect(result.details.totalFoilArea).toBeCloseTo(25);
-    expect(result.details.foilMetersNeeded).toBe(28);
+    // Front/Back: height = 2.5. strips = ceil(2.5/1.5) = 2. length = 3. total = 2*3 = 6. *2 walls = 12
+    // Left/Right: height = 2.5. strips = ceil(2.5/1.5) = 2. length = 2. total = 2*2 = 4. *2 walls = 8
+    // Total foil meters = 12 + 8 = 20
+    // Foil rolls = ceil(20 / 50) = 1
+    expect(result.details.totalFoilMeters).toBeCloseTo(20);
+    expect(result.details.foilRollsNeeded).toBe(1);
   });
 
   it('should account for unselected sides', () => {
@@ -91,8 +97,9 @@ describe('calculateBOM', () => {
     // Total Bottom: 3 m
     expect(result.details.totalBottom).toBeCloseTo(3);
     
-    // Total Top: 3 m
-    expect(result.details.totalTop).toBeCloseTo(3);
+    // Total Top Flat: 3 m
+    expect(result.details.totalTopFlat).toBeCloseTo(3);
+    expect(result.details.totalTopSlanted).toBeCloseTo(0);
     
     // Total End Profile: 2.5 (left edge) + 2.5 (right edge) = 5 m
     expect(result.details.totalEndProfile).toBeCloseTo(5);
@@ -103,10 +110,10 @@ describe('calculateBOM', () => {
     // Corner Pieces Needed: 0
     expect(result.details.cornerPiecesNeeded).toBe(0);
     
-    // Pieces 2882 Needed: ceil(3/4) = 1 piece
-    expect(result.details.pieces2882Needed).toBe(1);
+    // Pieces 2882 Needed: ceil(0/4) = 0 piece
+    expect(result.details.pieces2882Needed).toBe(0);
     
-    // Pieces 2807 Needed: ceil((3 + 5)/4) = 2 pieces
+    // Pieces 2807 Needed: ceil(5/4) = 2 pieces
     expect(result.details.pieces2807Needed).toBe(2);
     
     // Pieces 2806 Needed: ceil(5/4) = 2 pieces
@@ -114,6 +121,9 @@ describe('calculateBOM', () => {
     
     // Pieces 2808 Needed: ceil(3/4) = 1 piece
     expect(result.details.pieces2808Needed).toBe(1);
+    
+    // Pieces 2849 Needed: ceil(3/6) = 1 piece
+    expect(result.details.pieces2849Needed).toBe(1);
   });
 
   it('should account for openings', () => {
@@ -151,8 +161,9 @@ describe('calculateBOM', () => {
     // Total Bottom: 3 - 1 (door) = 2 m
     expect(result.details.totalBottom).toBeCloseTo(2);
     
-    // Total Top: 3 m
-    expect(result.details.totalTop).toBeCloseTo(3);
+    // Total Top Flat: 3 m
+    expect(result.details.totalTopFlat).toBeCloseTo(3);
+    expect(result.details.totalTopSlanted).toBeCloseTo(0);
     
     // Total End Profile: 
     // Wall edges: 2.5 + 2.5 = 5
@@ -161,17 +172,20 @@ describe('calculateBOM', () => {
     // Total = 5 + 5 + 4 = 14 m
     expect(result.details.totalEndProfile).toBeCloseTo(14);
     
-    // Pieces 2882 Needed: ceil(3/4) = 1 piece
-    expect(result.details.pieces2882Needed).toBe(1);
+    // Pieces 2882 Needed: ceil(0/4) = 0 piece
+    expect(result.details.pieces2882Needed).toBe(0);
     
-    // Pieces 2807 Needed: ceil((3 + 14)/4) = 5 pieces
-    expect(result.details.pieces2807Needed).toBe(5);
+    // Pieces 2807 Needed: ceil(14/4) = 4 pieces
+    expect(result.details.pieces2807Needed).toBe(4);
     
     // Pieces 2806 Needed: ceil(14/4) = 4 pieces
     expect(result.details.pieces2806Needed).toBe(4);
     
     // Pieces 2808 Needed: ceil(2/4) = 1 piece
     expect(result.details.pieces2808Needed).toBe(1);
+    
+    // Pieces 2849 Needed: ceil(3/6) = 1 piece
+    expect(result.details.pieces2849Needed).toBe(1);
   });
 
   it('should handle gable roof', () => {
@@ -189,8 +203,11 @@ describe('calculateBOM', () => {
     // Total Bottom: 10 m
     expect(result.details.totalBottom).toBeCloseTo(10);
     
-    // Total Top: 2*2 + 2*(2*sqrt(1.5^2 + 1^2)) = 4 + 2*(2*1.80277) = 4 + 7.2111 = 11.2111 m
-    expect(result.details.totalTop).toBeCloseTo(11.211, 2);
+    // Total Top Slanted: 2*(2*sqrt(1.5^2 + 1^2)) = 2*(2*1.80277) = 7.2111 m
+    expect(result.details.totalTopSlanted).toBeCloseTo(7.211, 2);
+    
+    // Total Top Flat: 2*2 = 4 m
+    expect(result.details.totalTopFlat).toBeCloseTo(4);
     
     // Total End Profile: 0
     expect(result.details.totalEndProfile).toBeCloseTo(0);
@@ -221,12 +238,11 @@ describe('calculateBOM', () => {
     // Total Bottom: 10 m
     expect(result.details.totalBottom).toBeCloseTo(10);
     
-    // Total Top:
-    // Front/Back: sqrt(3^2 + 1^2) = 3.1622. Total = 6.3245
-    // Left: 2
-    // Right: 2
-    // Total = 10.3245 m
-    expect(result.details.totalTop).toBeCloseTo(10.324, 2);
+    // Total Top Slanted: Front/Back: sqrt(3^2 + 1^2) = 3.1622. Total = 6.3245
+    expect(result.details.totalTopSlanted).toBeCloseTo(6.324, 2);
+    
+    // Total Top Flat: Left: 2, Right: 2. Total = 4 m
+    expect(result.details.totalTopFlat).toBeCloseTo(4);
     
     // Total End Profile: 0
     expect(result.details.totalEndProfile).toBeCloseTo(0);

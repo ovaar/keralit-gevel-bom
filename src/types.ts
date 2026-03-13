@@ -46,10 +46,11 @@ export interface BOMItem {
 export interface CalculationDetails {
   totalArea: number;
   totalBottom: number;
-  totalTop: number;
+  totalTopFlat: number;
+  totalTopSlanted: number;
   totalEndProfile: number;
   totalWoodMeters: number;
-  totalFoilArea: number;
+  totalFoilMeters: number;
   corners: number;
   plankPiecesNeeded: number;
   cornerPiecesNeeded: number;
@@ -57,9 +58,10 @@ export interface CalculationDetails {
   pieces2807Needed: number;
   pieces2806Needed: number;
   pieces2808Needed: number;
+  pieces2849Needed: number;
   screwsNeeded: number;
   woodPiecesNeeded: number;
-  foilMetersNeeded: number;
+  foilRollsNeeded: number;
 }
 
 export interface BOMResult {

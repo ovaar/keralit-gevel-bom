@@ -11,17 +11,19 @@ const PRICELIST: Record<string, { name: string; category: BOMCategory; pricePerM
   '2807': { name: 'Basis eindprofiel 2x400 cm', category: 'Afwerk- en hulpprofielen', pricePerM: 5.14, length: 4, packSize: 2 },
   '2806': { name: 'Eindprofiel 17 mm 2x400 cm', category: 'Afwerk- en hulpprofielen', pricePerM: 8.51, length: 4, packSize: 2 },
   '2808': { name: 'Inhaak startprofiel 2x400 cm', category: 'Afwerk- en hulpprofielen', pricePerM: 5.02, length: 4, packSize: 2 },
+  '2849': { name: 'Ventilatie trim/kraalprofiel 2x600 cm', category: 'Afwerk- en hulpprofielen', pricePerM: 8.42, length: 6, packSize: 2 },
   'HOUT_5400': { name: 'Vuren C Geschaafd 28x45mm geïmpregneerd, FSC (540cm)', category: 'Regelwerk & Folie', pricePerPiece: 9.45, length: 5.4, packSize: 1 },
-  'FOLIE_MV150': { name: 'MorgoFolie MV150 damp-open folie (m²)', category: 'Regelwerk & Folie', pricePerPiece: 1.85, packSize: 1 },
+  'FOLIE_MV150': { name: 'MorgoVent 150 Blauw/grijs 1500mm rol 50m1', category: 'Regelwerk & Folie', pricePerPiece: 133.88, packSize: 1 },
 };
 
 export function calculateBOM(dim: Dimensions, openings: Opening[], selected: SelectedSides): BOMResult {
   let totalArea = 0;
   let totalBottom = 0;
-  let totalTop = 0;
+  let totalTopFlat = 0;
+  let totalTopSlanted = 0;
   let totalEndProfile = 0;
   let totalWoodMeters = 0;
-  let totalFoilArea = 0;
+  let totalFoilMeters = 0;
 
   const getEdgeHeight = (corner: 'front-left' | 'front-right' | 'back-left' | 'back-right') => {
     let h1 = 0;
@@ -65,43 +67,66 @@ export function calculateBOM(dim: Dimensions, openings: Opening[], selected: Sel
 
     let area = 0;
     let grossArea = 0;
-    let wallTopEdge = 0;
+    let wallTopFlat = 0;
+    let wallTopSlanted = 0;
 
     if (dim.roofType === 'flat') {
       grossArea = w * h;
       area = grossArea;
-      wallTopEdge = w;
+      wallTopFlat = w;
     } else if (dim.roofType === 'gable') {
       grossArea = w * h;
       if (wall === 'front' || wall === 'back') {
         grossArea += 0.5 * w * dim.roofHeight;
-        wallTopEdge = 2 * Math.sqrt(Math.pow(w / 2, 2) + Math.pow(dim.roofHeight, 2));
+        wallTopSlanted = 2 * Math.sqrt(Math.pow(w / 2, 2) + Math.pow(dim.roofHeight, 2));
       } else {
-        wallTopEdge = w;
+        wallTopFlat = w;
       }
       area = grossArea;
     } else if (dim.roofType === 'half-gable') {
       if (wall === 'front' || wall === 'back') {
         grossArea = w * h + 0.5 * w * dim.roofHeight;
-        wallTopEdge = Math.sqrt(Math.pow(w, 2) + Math.pow(dim.roofHeight, 2));
+        wallTopSlanted = Math.sqrt(Math.pow(w, 2) + Math.pow(dim.roofHeight, 2));
       } else if (wall === 'left') {
         grossArea = w * h;
-        wallTopEdge = w;
+        wallTopFlat = w;
       } else if (wall === 'right') {
         grossArea = w * (h + dim.roofHeight);
-        wallTopEdge = w;
+        wallTopFlat = w;
       }
       area = grossArea;
     }
 
     const wallOpenings = openings.filter(o => o.wall === wall);
     
+    // Foil calculation: 1.5m wide rolls
+    let maxHeight = h;
+    if (dim.roofType === 'gable' && (wall === 'front' || wall === 'back')) {
+      maxHeight = h + dim.roofHeight;
+    } else if (dim.roofType === 'half-gable' && (wall === 'front' || wall === 'back' || wall === 'right')) {
+      maxHeight = h + dim.roofHeight;
+    }
+    const stripsNeeded = Math.ceil(maxHeight / 1.5);
+    const foilMetersForWall = stripsNeeded * w;
+
     let wallBottom = w;
     let woodForWall = 0;
 
     // Wood & Foil calculation
     // Vertical battens every 30cm (0.3m)
-    const numVertical = Math.ceil(w / 0.3) + 1;
+    let numVertical = Math.ceil(w / 0.3) + 1;
+    
+    // Add an extra piece of wood for each corner this wall forms
+    let extraBeams = 0;
+    if (wall === 'front' || wall === 'back') {
+      if (selected.left) extraBeams++;
+      if (selected.right) extraBeams++;
+    } else if (wall === 'left' || wall === 'right') {
+      if (selected.front) extraBeams++;
+      if (selected.back) extraBeams++;
+    }
+    numVertical += extraBeams;
+
     const avgHeight = grossArea / w;
     woodForWall += numVertical * avgHeight;
     // Horizontal top and bottom plates
@@ -125,15 +150,18 @@ export function calculateBOM(dim: Dimensions, openings: Opening[], selected: Sel
         wallBottom -= op.width; // Door interrupts the bottom start profile
       }
 
-      // Extra wood framing around opening
-      woodForWall += (op.width * 2) + (op.height * 2);
+      // Remove vertical beams that would have been in the opening
+      // Beams are spaced every 0.3m, so the number of beams in the opening is roughly op.width / 0.3
+      const beamsInOpening = op.width / 0.3;
+      woodForWall -= beamsInOpening * op.height;
     }
 
     totalArea += area;
     totalBottom += Math.max(0, wallBottom);
-    totalTop += wallTopEdge;
+    totalTopFlat += wallTopFlat;
+    totalTopSlanted += wallTopSlanted;
     totalWoodMeters += woodForWall;
-    totalFoilArea += grossArea;
+    totalFoilMeters += foilMetersForWall;
   };
 
   processWall('front', dim.width, dim.heightFront);
@@ -144,23 +172,29 @@ export function calculateBOM(dim: Dimensions, openings: Opening[], selected: Sel
   const cuttingPlan = calculateCuttingPlan(dim, openings, selected);
   const plankPieces = cuttingPlan.bins.length;
 
-  const pieces2882 = Math.ceil(totalTop / 4);
+  // 2882: Corners + Top Slanted
+  const pieces2882 = Math.ceil((cornersCount * 2.5 + totalTopSlanted) / 4);
+
+  // 2807: Openings (Sides, Top, Bottom if y>0)
+  const pieces2807 = Math.ceil(totalEndProfile / 4);
+
+  // 2806: Openings + Top Slanted
+  const pieces2806 = Math.ceil((totalEndProfile + totalTopSlanted) / 4);
+
+  // 2808: Bottom Edges
   const pieces2808 = Math.ceil(totalBottom / 4);
-  const pieces2807 = Math.ceil((totalTop + totalEndProfile) / 4);
-  const pieces2806 = Math.ceil(totalEndProfile / 4);
+
+  // 2849: Top Flat
+  const pieces2849 = Math.ceil(totalTopFlat / 6);
 
   // Screws: roughly 1 per 30cm of plank length
   const totalPlankLength = cuttingPlan.bins.reduce((acc, bin) => acc + bin.used, 0);
   const screws = Math.ceil(totalPlankLength / 0.3);
 
-  // Add 10% waste margin for wood
-  const woodWithWaste = totalWoodMeters * 1.1;
-  const woodPiecesNeeded = Math.ceil(woodWithWaste / 5.4);
-
-  // Add 10% waste/overlap for foil
-  const foilWithWaste = totalFoilArea * 1.1;
-  // Assuming 1.5m roll width, but we'll just use m² for the BOM item quantity
-  const foilMetersNeeded = Math.ceil(foilWithWaste);
+  // Calculate wood pieces based on total length without waste margin
+  const woodPiecesNeeded = Math.ceil(totalWoodMeters / 5.4);
+  // Calculate foil rolls needed (50m per roll)
+  const foilRollsNeeded = Math.ceil(totalFoilMeters / 50);
 
   const items: BOMItem[] = [];
 
@@ -201,18 +235,20 @@ export function calculateBOM(dim: Dimensions, openings: Opening[], selected: Sel
   addItem('2807', pieces2807);
   addItem('2806', pieces2806);
   addItem('2808', pieces2808);
+  addItem('2849', pieces2849);
   addItem('HOUT_5400', woodPiecesNeeded);
-  addItem('FOLIE_MV150', foilMetersNeeded);
+  addItem('FOLIE_MV150', foilRollsNeeded);
 
   return {
     items,
     details: {
       totalArea,
       totalBottom,
-      totalTop,
+      totalTopFlat,
+      totalTopSlanted,
       totalEndProfile,
       totalWoodMeters,
-      totalFoilArea,
+      totalFoilMeters,
       corners: cornersCount,
       plankPiecesNeeded: plankPieces,
       cornerPiecesNeeded: cornerPieces,
@@ -220,9 +256,10 @@ export function calculateBOM(dim: Dimensions, openings: Opening[], selected: Sel
       pieces2807Needed: pieces2807,
       pieces2806Needed: pieces2806,
       pieces2808Needed: pieces2808,
+      pieces2849Needed: pieces2849,
       screwsNeeded: screws,
       woodPiecesNeeded,
-      foilMetersNeeded,
+      foilRollsNeeded
     }
   };
 }
